@@ -11,6 +11,7 @@ import android.os.RemoteException
 import android.view.KeyEvent
 import android.view.MenuItem
 import androidx.activity.addCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.IdRes
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -57,9 +58,15 @@ class MainActivity : ThemedActivity(),
 
     lateinit var binding: LayoutMainBinding
     lateinit var navigation: NavigationView
+    private val pickWallpaper =
+        registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+            if (uri != null && MinimalWallpaper.save(this, uri)) recreate()
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        theme.applyStyle(R.style.ThemeOverlay_SagerNet_Wallpaper, true)
 
         binding = LayoutMainBinding.inflate(layoutInflater)
         binding.fab.initProgress(binding.fabProgress)
@@ -94,6 +101,11 @@ class MainActivity : ThemedActivity(),
         binding.stats.setOnClickListener { if (DataStore.serviceState.connected) binding.stats.testConnection() }
 
         setContentView(binding.root)
+        MinimalWallpaper.attach(this, binding.coordinator)
+        binding.stats.setOnLongClickListener {
+            pickWallpaper.launch("image/*")
+            true
+        }
         changeState(BaseService.State.Idle)
         connection.connect(this, this)
         DataStore.configurationStore.registerChangeListener(this)
