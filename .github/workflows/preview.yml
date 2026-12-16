@@ -25,6 +25,11 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version: ^1.25
+      - name: Install NDK 25.0.8775105
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKMANAGER" ] || SDKMANAGER="$ANDROID_HOME/tools/bin/sdkmanager"
+          yes | "$SDKMANAGER" "ndk;25.0.8775105"
       - name: Native Build
         if: steps.cache.outputs.cache-hit != 'true'
         run: ./run lib core
@@ -51,6 +56,11 @@ jobs:
         with:
           path: ~/.gradle
           key: gradle-oss-${{ hashFiles('**/*.gradle.kts') }}
+      - name: Install NDK 25.0.8775105
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKMANAGER" ] || SDKMANAGER="$ANDROID_HOME/tools/bin/sdkmanager"
+          yes | "$SDKMANAGER" "ndk;25.0.8775105"
       - name: Gradle Build
         env:
           BUILD_PLUGIN: none
