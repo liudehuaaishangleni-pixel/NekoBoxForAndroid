@@ -30,7 +30,7 @@
             app:defaultValue="75"
             app:icon="@drawable/ic_baseline_color_lens_24"
             app:key="wallpaperAlpha"
-            app:max="100"
+            android:max="100"
             app:min="0"
             app:showSeekBarValue="true"
             app:title="壁纸透明度（%）" />
