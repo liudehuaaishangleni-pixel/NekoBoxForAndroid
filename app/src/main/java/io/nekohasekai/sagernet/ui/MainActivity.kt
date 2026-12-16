@@ -485,7 +485,6 @@ class MainActivity : ThemedActivity(),
     private fun tintWallpaperBars(view: View) {
         view.findViewById<View>(R.id.appbar)?.setBackgroundColor(Color.TRANSPARENT)
         view.findViewById<View>(R.id.toolbar)?.setBackgroundColor(Color.TRANSPARENT)
-        view.findViewById<View>(R.id.group_tab)?.setBackgroundColor(Color.TRANSPARENT)
         view.findViewById<View>(R.id.tools_tab)?.setBackgroundColor(Color.TRANSPARENT)
     }
 
