@@ -1,1 +1,15 @@
 
+name: Apply wallpaper patch
+
+on: workflow_dispatch
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch
+        run: bash .github/neko_apply.sh
