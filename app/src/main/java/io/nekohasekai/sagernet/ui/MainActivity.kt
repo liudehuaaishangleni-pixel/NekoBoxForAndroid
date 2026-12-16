@@ -3,6 +3,13 @@ package io.nekohasekai.sagernet.ui
 import android.Manifest.permission.POST_NOTIFICATIONS
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.view.View
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -101,7 +108,11 @@ class MainActivity : ThemedActivity(),
         binding.stats.setOnClickListener { if (DataStore.serviceState.connected) binding.stats.testConnection() }
 
         setContentView(binding.root)
-        MinimalWallpaper.attach(this, binding.coordinator)
+        if (MinimalWallpaper.isActive(this)) {
+            MinimalWallpaper.attach(this, binding.coordinator)
+            makeBarsTransparent()
+            applyEdgeToEdge()
+        }
         binding.stats.setOnLongClickListener {
             pickWallpaper.launch("image/*")
             true
@@ -129,13 +140,6 @@ class MainActivity : ThemedActivity(),
             }
         }
 
-        if (isPreview) {
-            MaterialAlertDialogBuilder(this)
-                .setTitle(BuildConfig.PRE_VERSION_NAME)
-                .setMessage(R.string.preview_version_hint)
-                .setPositiveButton(android.R.string.ok, null)
-                .show()
-        }
     }
 
     fun refreshNavMenu(clashApi: Boolean) {
@@ -437,6 +441,7 @@ class MainActivity : ThemedActivity(),
 
     override fun onPreferenceDataStoreChanged(store: PreferenceDataStore, key: String) {
         when (key) {
+            "wallpaperEnabled", "wallpaperAlpha" -> recreate()
             Key.SERVICE_MODE -> onBinderDied()
             Key.PROXY_APPS, Key.BYPASS_MODE, Key.INDIVIDUAL -> {
                 if (DataStore.serviceState.canStop) {
@@ -456,6 +461,67 @@ class MainActivity : ThemedActivity(),
     override fun onStop() {
         connection.updateConnectionId(SagerConnection.CONNECTION_ID_MAIN_ACTIVITY_BACKGROUND)
         super.onStop()
+    }
+
+    private fun makeBarsTransparent() {
+        binding.stats.backgroundTintList = ColorStateList.valueOf(Color.TRANSPARENT)
+        val callback = object : FragmentManager.FragmentLifecycleCallbacks() {
+            override fun onFragmentViewCreated(
+                fm: FragmentManager,
+                fragment: Fragment,
+                view: View,
+                savedInstanceState: Bundle?
+            ) {
+                tintWallpaperBars(view)
+                ViewCompat.requestApplyInsets(this@MainActivity.findViewById(android.R.id.content))
+            }
+        }
+        supportFragmentManager.registerFragmentLifecycleCallbacks(callback, false)
+        supportFragmentManager.fragments.forEach { fragment ->
+            fragment.view?.let { tintWallpaperBars(it) }
+        }
+    }
+
+    private fun tintWallpaperBars(view: View) {
+        view.findViewById<View>(R.id.appbar)?.setBackgroundColor(Color.TRANSPARENT)
+        view.findViewById<View>(R.id.toolbar)?.setBackgroundColor(Color.TRANSPARENT)
+        view.findViewById<View>(R.id.group_tab)?.setBackgroundColor(Color.TRANSPARENT)
+        view.findViewById<View>(R.id.tools_tab)?.setBackgroundColor(Color.TRANSPARENT)
+    }
+
+    private fun applyEdgeToEdge() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            window.setDecorFitsSystemWindows(false)
+            window.statusBarColor = Color.TRANSPARENT
+            window.navigationBarColor = Color.TRANSPARENT
+        } else {
+            window.decorView.systemUiVisibility = window.decorView.systemUiVisibility or
+                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+            window.statusBarColor = Color.TRANSPARENT
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content)) { _, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            supportFragmentManager.fragments.forEach { fragment ->
+                fragment.view?.findViewById<View>(R.id.appbar)?.let { appbar ->
+                    appbar.setPadding(
+                        appbar.paddingLeft,
+                        bars.top,
+                        appbar.paddingRight,
+                        appbar.paddingBottom
+                    )
+                }
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                binding.stats.setPadding(
+                    binding.stats.paddingLeft,
+                    binding.stats.paddingTop,
+                    binding.stats.paddingRight,
+                    bars.bottom
+                )
+            }
+            insets
+        }
+        ViewCompat.requestApplyInsets(findViewById(android.R.id.content))
     }
 
     override fun onDestroy() {

@@ -6,6 +6,8 @@ import android.os.Bundle
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.app.ActivityCompat
 import androidx.preference.*
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -19,6 +21,14 @@ import io.nekohasekai.sagernet.utils.Theme
 import moe.matsuri.nb4a.ui.*
 
 class SettingsPreferenceFragment : PreferenceFragmentCompat() {
+
+    private val wallpaperPicker =
+        registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+            if (uri != null && MinimalWallpaper.save(requireContext(), uri)) {
+                Toast.makeText(requireContext(), "壁纸已设置", Toast.LENGTH_SHORT).show()
+                requireActivity().recreate()
+            }
+        }
 
     private lateinit var isProxyApps: SwitchPreference
 
@@ -40,6 +50,17 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         preferenceManager.preferenceDataStore = DataStore.configurationStore
         DataStore.initGlobal()
         addPreferencesFromResource(R.xml.global_preferences)
+
+        findPreference<Preference>("wallpaperPick")?.setOnPreferenceClickListener {
+            wallpaperPicker.launch("image/*")
+            true
+        }
+        findPreference<Preference>("wallpaperClear")?.setOnPreferenceClickListener {
+            MinimalWallpaper.file(requireContext()).delete()
+            Toast.makeText(requireContext(), "壁纸已移除", Toast.LENGTH_SHORT).show()
+            requireActivity().recreate()
+            true
+        }
 
         val appTheme = findPreference<ColorPickerPreference>(Key.APP_THEME)!!
         appTheme.setOnPreferenceChangeListener { _, newTheme ->
