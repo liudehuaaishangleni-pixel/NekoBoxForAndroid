@@ -108,11 +108,7 @@ class MainActivity : ThemedActivity(),
         binding.stats.setOnClickListener { if (DataStore.serviceState.connected) binding.stats.testConnection() }
 
         setContentView(binding.root)
-        if (MinimalWallpaper.isActive(this)) {
-            MinimalWallpaper.attach(this, binding.coordinator)
-            makeBarsTransparent()
-            applyEdgeToEdge()
-        }
+        MinimalWallpaper.attach(this, binding.coordinator)
         binding.stats.setOnLongClickListener {
             pickWallpaper.launch("image/*")
             true

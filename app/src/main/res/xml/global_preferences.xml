@@ -20,28 +20,6 @@
             app:key="nightTheme"
             app:title="@string/night_mode"
             app:useSimpleSummaryProvider="true" />
-        <SwitchPreference
-            app:defaultValue="true"
-            app:icon="@drawable/ic_image_photo"
-            app:key="wallpaperEnabled"
-            app:summary="主界面显示自定义壁纸"
-            app:title="启用壁纸" />
-        <androidx.preference.SeekBarPreference
-            app:defaultValue="75"
-            app:icon="@drawable/ic_baseline_color_lens_24"
-            app:key="wallpaperAlpha"
-            android:max="100"
-            app:min="0"
-            app:showSeekBarValue="true"
-            app:title="壁纸透明度（%）" />
-        <Preference
-            app:icon="@drawable/ic_image_photo"
-            app:key="wallpaperPick"
-            app:summary="从相册选择一张图片"
-            app:title="选择壁纸" />
-        <Preference
-            app:key="wallpaperClear"
-            app:title="移除壁纸" />
         <moe.matsuri.nb4a.ui.SimpleMenuPreference
             app:defaultValue="vpn"
             app:entries="@array/service_modes"
